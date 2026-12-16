@@ -467,9 +467,8 @@ void bl2_plat_preload_setup(void)
 			if ((flash_read_status == FLASH_READ_STATUS_INCORRECT) ||
 			     (flash_read_status == FLASH_READ_STATUS_CORRECT && plat_check_bypass() != BYPASS_FWUPGRADE))
 			{
-				(void)ecnt_xmodem_recovery(&console,
-						       (uintptr_t)PLAT_ECNT_FIP_BASE,
-						       PLAT_ECNT_FIP_MAX_SIZE);
+				fip_image_xmodem_load((void *)(uintptr_t)PLAT_ECNT_FIP_BASE,
+						      PLAT_ECNT_FIP_MAX_SIZE);
 
 // #if defined(TCSUPPORT_TPL_SUPPORT)
 // 				if (len >= 0x80000)
