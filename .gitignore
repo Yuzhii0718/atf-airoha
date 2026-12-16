@@ -64,6 +64,7 @@ output/
 *.bin
 *.elf
 *.lzma
+fiptool
 
 # Reference
 reference/
