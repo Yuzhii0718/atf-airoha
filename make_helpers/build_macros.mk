@@ -595,6 +595,8 @@ ifneq ($(TCSUPPORT_CPU_EN7581)$(TCSUPPORT_CPU_AN7583)$(TCSUPPORT_CPU_AN7552),)
 	cp -rf $(ECNT_PLAT)/blobs/$(SOC_SUB_DIR)/bl22/dramc_dvfs.o $(BUILD_DIR)/ ;
 	cp -rf $(ECNT_PLAT)/blobs/$(SOC_SUB_DIR)/bl22/dramc_pi_main.o $(BUILD_DIR)/ ;
 	cp -rf $(ECNT_PLAT)/blobs/$(SOC_SUB_DIR)/bl22/dramc.o $(BUILD_DIR)/ ;
+	$(foreach obj,dramc.o dramc_actiming.o dramc_pi_basic_api.o dramc_pi_calibration_api.o dramc_pi_main.o dramc_utility.o, \
+		$(CROSS_COMPILE_ATF)objcopy --redefine-sym uartDisable=dramcUartDisable $(BUILD_DIR)/$(obj) ; )
 
 	-cp -rf $(ECNT_PLAT)/blobs/$(SOC_SUB_DIR)/bl22/dramc_selfrefresh_api.o $(BUILD_DIR)/ ;
 	-cp -rf $(ECNT_PLAT)/blobs/$(SOC_SUB_DIR)/bl22/dramtest.o $(BUILD_DIR)/ ;
@@ -638,6 +640,8 @@ endif
 		cp -rf $(ECNT_PLAT)/blobs/$(SOC_SUB_DIR)/bl31/dramc_dvfs.o $(BUILD_DIR)/ ; \
 		cp -rf $(ECNT_PLAT)/blobs/$(SOC_SUB_DIR)/bl31/dramc_pi_main.o $(BUILD_DIR)/ ; \
 		cp -rf $(ECNT_PLAT)/blobs/$(SOC_SUB_DIR)/bl31/dramc.o $(BUILD_DIR)/ ; \
+		$(foreach obj,dramc.o dramc_actiming.o dramc_pi_basic_api.o dramc_pi_calibration_api.o dramc_pi_main.o dramc_utility.o, \
+			$(CROSS_COMPILE_ATF)objcopy --redefine-sym uartDisable=dramcUartDisable $(BUILD_DIR)/$(obj) ; ) \
 		if [ -f $(ECNT_PLAT)/blobs/$(SOC_SUB_DIR)/bl31/dramc_selfrefresh_api.o ] ; then \
 			cp -rf $(ECNT_PLAT)/blobs/$(SOC_SUB_DIR)/bl31/dramc_selfrefresh_api.o $(BUILD_DIR)/ ; \
 		fi \

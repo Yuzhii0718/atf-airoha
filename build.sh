@@ -165,6 +165,12 @@ if [ -n "${SOC_GPT_FLAG}" ]; then
     BSP_CFLAGS="${BSP_CFLAGS} -DTCSUPPORT_GPT_ATF_SUPPORT -DOVERRIDE_PLAT_ECNT_BL31_FIP_OFFSET=0x84000"
 fi
 
+# AN7583 prebuilt DRAMC objects use a dedicated verbose gate; this does not
+# change the global ATF LOG_LEVEL/uartDisable used by other components.
+if [ "${SOC}" = "an7583" ] && [ "${AN7583_DRAMC_LOG:-0}" = "1" ]; then
+    BSP_CFLAGS="${BSP_CFLAGS} -DAN7583_DRAMC_LOG=1"
+fi
+
 OPTEE_BL23_OPT=""   # extra make vars for BL23 when OP-TEE is enabled
 OPTEE_BL31_OPT=""   # extra make vars for BL31 when OP-TEE is enabled
 if [ "${OPTEE}" = "yes" ]; then

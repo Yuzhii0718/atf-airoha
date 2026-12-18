@@ -54,6 +54,13 @@ uint32_t uartDisable = 0;
 uint32_t uartDisable = 1;
 #endif
 
+/* AN7583 prebuilt DRAMC objects use a dedicated verbose gate. */
+#if defined(TCSUPPORT_CPU_AN7583) && defined(AN7583_DRAMC_LOG) && AN7583_DRAMC_LOG
+uint32_t dramcUartDisable = 0;
+#else
+uint32_t dramcUartDisable = 1;
+#endif
+
 #if RESET_TO_BL2
 /*******************************************************************************
  * Setup function for BL2 when RESET_TO_BL2=1
