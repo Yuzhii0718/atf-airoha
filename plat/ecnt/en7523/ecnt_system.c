@@ -560,7 +560,13 @@ int ecnt_system_init(unsigned long long *p_dram_size)
 		panic();
 	}
 
+	NOTICE("DRAMC: init start\n");
 	*p_dram_size = dramc_main();
+#if defined(TCSUPPORT_CPU_AN7552) || defined(TCSUPPORT_CPU_AN7583) || defined(TCSUPPORT_CPU_AN7581)
+	NOTICE("DRAMC: init done, size=%llu MiB\n", *p_dram_size >> 20);
+#else
+	NOTICE("DRAMC: init done\n");
+#endif
 	SET_DRAM_SIZE((*p_dram_size >> 20));
 
 	/* DMA block mechanism should be able to block max burst size of all DMAs which is 128 bytes */
