@@ -316,7 +316,7 @@ static unsigned int get_bus_clk_per_us(void)
 }
 
 #if defined(TCSUPPORT_CPU_EN7581)
-static void driving_strength_config(void)
+static void an7581_driving_strength_config(void)
 {
 	mmio_write_32(0x1fa2001c,0);
 	mmio_write_32(0x1fa20020,0);
@@ -518,7 +518,7 @@ int ecnt_system_init(unsigned long long *p_dram_size)
 	{
 		en7523_init();
 #if defined(TCSUPPORT_CPU_EN7581) && !defined(TCSUPPORT_CPU_AN7583)
-		driving_strength_config();
+		an7581_driving_strength_config();
 		/*set EMI clock*/
 		mmio_write_32(0x1fa201b8, 0x0);
 #endif
