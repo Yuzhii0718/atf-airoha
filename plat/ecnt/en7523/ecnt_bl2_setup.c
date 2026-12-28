@@ -76,15 +76,15 @@ void hw_trap_init(void)
 		!(mmio_read_32(EN7523_HWTRAP_CONF) & HWTRAP_FW_UPGRADE);
 #if (!defined(TCSUPPORT_CPU_AN7552) && !defined(TCSUPPORT_CPU_AN7583))
 	hw_trap.inc_mode = (hwtrap_cfg == HWTRAP_INIC_MODE);
-#if defined(TCSUPPORT_CPU_EN7581) || defined(TCSUPPORT_CPU_AN7583)
+#if defined(TCSUPPORT_CPU_AN7581) || defined(TCSUPPORT_CPU_AN7583)
 	hw_trap.inc_mdio_mode = (hwtrap_cfg == HWTRAP_INIC_MDIO_MODE);
 #endif
 #endif
 
 	SET_IS_SPI_CONTROLLER_ECC(0);
 
-#if defined(TCSUPPORT_CPU_EN7581) || defined(TCSUPPORT_CPU_AN7583) || defined(TCSUPPORT_CPU_AN7552)
-#if defined(TCSUPPORT_CPU_EN7581) || defined(TCSUPPORT_CPU_AN7583)
+#if defined(TCSUPPORT_CPU_AN7581) || defined(TCSUPPORT_CPU_AN7583) || defined(TCSUPPORT_CPU_AN7552)
+#if defined(TCSUPPORT_CPU_AN7581) || defined(TCSUPPORT_CPU_AN7583)
 	if((hwtrap_cfg == HWTRAP_EMMC_MODE) ||
 	   (hwtrap_cfg == HWTRAP_EMMC_MODE2)) {
 		hw_trap.is_emmc = 1;

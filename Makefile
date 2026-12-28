@@ -118,7 +118,7 @@ CROSS_COMPILE_PATH = /opt/trendchip/buildroot-gcc1030-glibc232_kernel5_4/usr/bin
 CROSS_COMPILE_ATF = $(CROSS_COMPILE_PATH)/arm-linux-
 else
 ifneq ($(strip $(TCSUPPORT_OPENWRT)),)
-ifneq ($(strip $(TCSUPPORT_CPU_AN7583)$(TCSUPPORT_CPU_EN7581)),)
+ifneq ($(strip $(TCSUPPORT_CPU_AN7583)$(TCSUPPORT_CPU_AN7581)),)
 CROSS_COMPILE_ATF = $(ARM32TOOLCHAIN_BASE)
 else
 CROSS_COMPILE_ATF = $(CROSS_COMPILE)
@@ -382,8 +382,8 @@ ifneq ($(strip $(MT7510_EN7512_FPGA_STAGE)),)
 $(eval $(call add_define,MT7510_EN7512_FPGA_STAGE))
 endif
 
-ifneq ($(strip $(TCSUPPORT_CPU_EN7581)),)
-$(eval $(call add_define,TCSUPPORT_CPU_EN7581))
+ifneq ($(strip $(TCSUPPORT_CPU_AN7581)),)
+$(eval $(call add_define,TCSUPPORT_CPU_AN7581))
 $(eval $(call add_define,TCSUPPORT_CPU_EN7523))
 $(eval $(call add_define,TCSUPPORT_CPU_EN7512))
 $(eval $(call add_define,TCSUPPORT_CPU_ARMV8))
@@ -1873,7 +1873,7 @@ ifneq ($(TCSUPPORT_CPU_AN7583),)
 	# AN7583 has 236 bytes for efuse.bin
 	${Q}dd if=/dev/null of=${TESTFILE_NAME} bs=1 count=0 seek=507664
 else
-ifneq ($(TCSUPPORT_CPU_EN7581),)
+ifneq ($(TCSUPPORT_CPU_AN7581),)
 	# AN7581 has 160 bytes for efuse.bin
 	${Q}dd if=/dev/null of=${TESTFILE_NAME} bs=1 count=0 seek=507740
 else

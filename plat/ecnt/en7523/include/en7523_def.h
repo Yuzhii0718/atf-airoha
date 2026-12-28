@@ -66,7 +66,7 @@
 #define EN7523_SCREG_WR1	(IO_PHYS + 0xFB00284)
 /* The WF and WR banks hold two registers each; offsets past them (0x248,
  * 0x288, ...) are not implemented and read back as 0xDEADBEEF. */
-#define EN7581_R2C_SEL		(IO_PHYS + 0xFB00074)
+#define AN7581_R2C_SEL		(IO_PHYS + 0xFB00074)
 #define CR_NP_SCU_PDIDR		(IO_PHYS + 0xFB0005C)
 
 /*******************************************************************************
@@ -78,7 +78,7 @@
 #define EN7523_GPIO_CTRL	(IO_PHYS + 0xFBF0200)
 #define EN7523_GPIO_DATA	(IO_PHYS + 0xFBF0204)
 #define EN7523_GPIO_OE		(IO_PHYS + 0xFBF0214)
-#define EN7581_GPIO_CTRL1	(IO_PHYS + 0xFBF0220)
+#define AN7581_GPIO_CTRL1	(IO_PHYS + 0xFBF0220)
 
 #define EN7523_SCREG_WF1	(IO_PHYS + 0xFB00244)
 #define EN7523_HWTRAP_CONF	(IO_PHYS + 0xFB000B4)
@@ -115,10 +115,10 @@
 #define BL2_OPTIMIZE_BASE	ECNT_NPU_SRAM_BASE+0x40400
 #endif
 
-#if defined(TCSUPPORT_CPU_EN7581) || defined(TCSUPPORT_CPU_AN7583) || defined(TCSUPPORT_CPU_AN7552)
+#if defined(TCSUPPORT_CPU_AN7581) || defined(TCSUPPORT_CPU_AN7583) || defined(TCSUPPORT_CPU_AN7552)
 #define HWTRAP_FW_UPGRADE	(U(1) << 4)
 
-#if defined(TCSUPPORT_CPU_EN7581) || defined(TCSUPPORT_CPU_AN7583)
+#if defined(TCSUPPORT_CPU_AN7581) || defined(TCSUPPORT_CPU_AN7583)
 #define HWTRAP_INIC_MODE	(0xa)
 
 #define HWTRAP_INIC_MDIO_MODE	(0x2)

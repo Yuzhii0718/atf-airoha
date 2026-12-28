@@ -28,7 +28,7 @@
 #define POSDIV_MASK         (0x7)
 #define POSDIV_SHIFT        (18)
 #define WT_PROTECT_MAGIC    (0x80)
-#elif defined(TCSUPPORT_CPU_EN7581)
+#elif defined(TCSUPPORT_CPU_AN7581)
 #define CR_PLL_WR_PROTECT   (IO_PHYS + 0xFA20268)
 #define CR_CPUPLL_SDM_PCW   (IO_PHYS + 0xFA202B4)
 #define CR_CPUPLL_SDM_PCW_CHG   (IO_PHYS + 0xFA202B8)
@@ -64,7 +64,7 @@
 #define VAL_0               (0)
 #define VAL_1               (1)
 
-#if defined(TCSUPPORT_CPU_EN7581) || defined(TCSUPPORT_CPU_AN7583)
+#if defined(TCSUPPORT_CPU_AN7581) || defined(TCSUPPORT_CPU_AN7583)
 /* < 1000MHz: posdiv=1 -> freq = pcw * 25; >= 1000MHz: posdiv=0 -> pcw * 50 */
 static unsigned char cpu_freq_config_pcw[]=     { 0x14, 0x16, 0x18, 0x1A, 0x1C, 0x1E, 0x20, 0x22, 0x24, 0x26,
                                                   0x14, 0x15, 0x16, 0x17, 0x18};
@@ -169,7 +169,7 @@ int clk_src_switch (enum e_clk_src clk_src)
     /* set "L2C SRAM interface and MCU_BIU clock divider" as "1/1*CPU Clock" for XTAL or "1/2*CPU Clock" for others */
     val = readReg(CR_ACLKEN_DIV);
     val &= (~0x1f);
-#if !defined(TCSUPPORT_CPU_EN7581) && !defined(TCSUPPORT_CPU_AN7552) && !defined(TCSUPPORT_CPU_AN7583)
+#if !defined(TCSUPPORT_CPU_AN7581) && !defined(TCSUPPORT_CPU_AN7552) && !defined(TCSUPPORT_CPU_AN7583)
     if (clk_src==clk_src_xtal)
         val |= 0x01;
     else
@@ -248,11 +248,11 @@ unsigned int curr_armpll_clk_get (void)
 {
     int i;
 
-#if defined(TCSUPPORT_CPU_EN7581) || defined(TCSUPPORT_CPU_AN7583) || defined(TCSUPPORT_CPU_AN7552)
+#if defined(TCSUPPORT_CPU_AN7581) || defined(TCSUPPORT_CPU_AN7583) || defined(TCSUPPORT_CPU_AN7552)
     unsigned int pcw, posdiv, freq;
 
     pcw = (((readReg(CR_CPUPLL_SDM_PCW))>>PCW_SHIFT)&PCW_MASK);
-	if(isEN7581)
+	if(isAN7581)
 		posdiv = (((readReg(CR_CPUPLL_SDM_PCW_CHG))>>POSDIV_SHIFT)&POSDIV_MASK);
 	else
 		posdiv = (((readReg(CR_CPUPLL_SDM_SSC_PRD))>>POSDIV_SHIFT)&POSDIV_MASK);
@@ -262,7 +262,7 @@ unsigned int curr_armpll_clk_get (void)
     else if (posdiv==VAL_1)
         freq = (pcw*25);
     else {
-		if(isEN7581){
+		if(isAN7581){
 	printf("ERROR: can't get armpll due to wrong posdiv:%d (CPUPLL_SDM_PCW:0x%x, CPUPLL_SDM_PCW_CHG:0x%x)\n",
 	(int)posdiv, readReg(CR_CPUPLL_SDM_PCW), readReg(CR_CPUPLL_SDM_PCW_CHG));
 		}else{
@@ -282,7 +282,7 @@ unsigned int curr_armpll_clk_get (void)
         return freq;
     }
     else {
-		if(isEN7581){
+		if(isAN7581){
 	printf("ERROR: can't get armpll due to wrong freq:%d (CPUPLL_SDM_PCW:0x%x, CPUPLL_SDM_PCW_CHG:0x%x)\n",
 	(int)freq, readReg(CR_CPUPLL_SDM_PCW), readReg(CR_CPUPLL_SDM_PCW_CHG));
 		}else if((isAN7552) || (isAN7583)){
@@ -348,7 +348,7 @@ static void configure_armpll(enum e_cpu_freq cpuFreq)
 	if (val&0x1) val &= (~0x1);
 	else val |= 0x1;
 	writeReg(CR_CPUPLL_SDM_PCW_CHG, val);
-#elif defined(TCSUPPORT_CPU_EN7581)
+#elif defined(TCSUPPORT_CPU_AN7581)
     /* set CR_CPUPLL_SDM_PCW[31:24] */
     val = readReg(CR_CPUPLL_SDM_PCW);
     val &= (~(PCW_MASK<<PCW_SHIFT));
@@ -409,7 +409,7 @@ static int confirm_armpll(enum e_cpu_freq cpuFreq)
 {
     unsigned int val;
 
-#if defined(TCSUPPORT_CPU_EN7581) || defined(TCSUPPORT_CPU_AN7583) || defined(TCSUPPORT_CPU_AN7552)
+#if defined(TCSUPPORT_CPU_AN7581) || defined(TCSUPPORT_CPU_AN7583) || defined(TCSUPPORT_CPU_AN7552)
     val = (((readReg(CR_CPUPLL_SDM_PCW))>>PCW_SHIFT)&PCW_MASK);
 
 	if (val!=cpu_freq_config_pcw[cpuFreq]) {
@@ -417,7 +417,7 @@ static int confirm_armpll(enum e_cpu_freq cpuFreq)
                 val, cpuFreq, cpu_freq_config_pcw[cpuFreq], readReg(CR_CPUPLL_SDM_PCW));
         return -1;
     }
-	if(isEN7581){
+	if(isAN7581){
 	val = (((readReg(CR_CPUPLL_SDM_PCW_CHG))>>POSDIV_SHIFT)&POSDIV_MASK);
 	if (val!=cpu_freq_config_posdiv[cpuFreq]) {
 	printf("ERROR(%s): val:0x%x != config_posdiv[%d]:0x%x (CR_CPUPLL_SDM_PCW_CHG:0x%x)\n", __func__,
@@ -556,13 +556,13 @@ int en7523_armpll_set(enum e_cpu_freq cpuFreq)
 
 /*
  * Reference crystal / base clock of the running SoC:
- *  - EN7581 / AN7583 / AN7552: fixed 50MHz CPUPLL reference
+ *  - AN7581 / AN7583 / AN7552: fixed 50MHz CPUPLL reference
  *    (freq = pcw * 50 with posdiv 0, or pcw * 25 with posdiv 1)
  *  - EN7523: 20 or 25MHz XTAL feeding the SYSPLL
  */
 static unsigned int ecnt_xtal_clk_mhz(void)
 {
-#if defined(TCSUPPORT_CPU_EN7581) || defined(TCSUPPORT_CPU_AN7583) || defined(TCSUPPORT_CPU_AN7552)
+#if defined(TCSUPPORT_CPU_AN7581) || defined(TCSUPPORT_CPU_AN7583) || defined(TCSUPPORT_CPU_AN7552)
 	return 50;
 #else
 	return isXtalClk25M() ? 25 : 20;

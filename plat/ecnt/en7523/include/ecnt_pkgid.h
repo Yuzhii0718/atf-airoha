@@ -7,8 +7,8 @@
 /* AM7552 */
 #define AN7552_HIR		(0xf)
 
-/* EN7581 */
-#define EN7581_HIR		(0xe)
+/* AN7581 */
+#define AN7581_HIR		(0xe)
 
 /* EN7523 */
 #define EN7523_HIR		(0xc)
@@ -63,20 +63,20 @@ extern uint32_t GET_PACKAGE_ID(void);
 
 
 /* AN7581 */
-#define isAN7581GT		(isEN7581 && (GET_PACKAGE_ID() == (AN7581GT-AN7581_BASE)))
-#define isAN7566GT		(isEN7581 && (GET_PACKAGE_ID() == (AN7566GT-AN7581_BASE)))
-#define isAN7581PT		(isEN7581 && (GET_PACKAGE_ID() == (AN7581PT-AN7581_BASE)))
-#define isAN7581ST		(isEN7581 && (GET_PACKAGE_ID() == (AN7581ST-AN7581_BASE))) | isAN7581SIT
-#define isAN7551PT		(isEN7581 && (GET_PACKAGE_ID() == (AN7551PT-AN7581_BASE)))      /* 2'b 0_0100 */
-#define isAN7581CT		(isEN7581 && (GET_PACKAGE_ID() == (AN7581CT-AN7581_BASE)))
-#define isAN7581DT		(isEN7581 && (GET_PACKAGE_ID() == (AN7581DT-AN7581_BASE)))
-#define isAN7581FG		(isEN7581 && (GET_PACKAGE_ID() == (AN7581FG-AN7581_BASE)))
-#define isAN7581FP		(isEN7581 && (GET_PACKAGE_ID() == (AN7581FP-AN7581_BASE)))      /* 2'b 0_1000 */
-#define isAN7581FD		(isEN7581 && (GET_PACKAGE_ID() == (AN7581FD-AN7581_BASE)))
-#define isAN7551GT		(isEN7581 && (GET_PACKAGE_ID() == (AN7551GT-AN7581_BASE)))
-#define isAN7566PT		(isEN7581 && (GET_PACKAGE_ID() == (AN7566PT-AN7581_BASE)))
-#define isAN7581IT		(isEN7581 && (GET_PACKAGE_ID() == (AN7581IT-AN7581_BASE)))
-#define isAN7581SIT		(isEN7581 && (GET_PACKAGE_ID() == (AN7581SIT-AN7581_BASE)))
+#define isAN7581GT		(isAN7581 && (GET_PACKAGE_ID() == (AN7581GT-AN7581_BASE)))
+#define isAN7566GT		(isAN7581 && (GET_PACKAGE_ID() == (AN7566GT-AN7581_BASE)))
+#define isAN7581PT		(isAN7581 && (GET_PACKAGE_ID() == (AN7581PT-AN7581_BASE)))
+#define isAN7581ST		(isAN7581 && (GET_PACKAGE_ID() == (AN7581ST-AN7581_BASE))) | isAN7581SIT
+#define isAN7551PT		(isAN7581 && (GET_PACKAGE_ID() == (AN7551PT-AN7581_BASE)))      /* 2'b 0_0100 */
+#define isAN7581CT		(isAN7581 && (GET_PACKAGE_ID() == (AN7581CT-AN7581_BASE)))
+#define isAN7581DT		(isAN7581 && (GET_PACKAGE_ID() == (AN7581DT-AN7581_BASE)))
+#define isAN7581FG		(isAN7581 && (GET_PACKAGE_ID() == (AN7581FG-AN7581_BASE)))
+#define isAN7581FP		(isAN7581 && (GET_PACKAGE_ID() == (AN7581FP-AN7581_BASE)))      /* 2'b 0_1000 */
+#define isAN7581FD		(isAN7581 && (GET_PACKAGE_ID() == (AN7581FD-AN7581_BASE)))
+#define isAN7551GT		(isAN7581 && (GET_PACKAGE_ID() == (AN7551GT-AN7581_BASE)))
+#define isAN7566PT		(isAN7581 && (GET_PACKAGE_ID() == (AN7566PT-AN7581_BASE)))
+#define isAN7581IT		(isAN7581 && (GET_PACKAGE_ID() == (AN7581IT-AN7581_BASE)))
+#define isAN7581SIT		(isAN7581 && (GET_PACKAGE_ID() == (AN7581SIT-AN7581_BASE)))
 
 
 /* EN7523 */
@@ -235,7 +235,7 @@ typedef enum {
  * Package name lookup tables, indexed by the package ID returned by
  * GET_PACKAGE_ID() -- an offset from the base of the chip family selected by
  * GET_HIR(). This is exactly how the isXXXX macros above identify a package,
- * e.g. isAN7581DT == (isEN7581 && (GET_PACKAGE_ID() == (AN7581DT - AN7581_BASE))).
+ * e.g. isAN7581DT == (isAN7581 && (GET_PACKAGE_ID() == (AN7581DT - AN7581_BASE))).
  * A NULL entry means the ID is reserved / undefined for that family.
  *
  * Declared "static const" so any translation unit may use them; unused copies

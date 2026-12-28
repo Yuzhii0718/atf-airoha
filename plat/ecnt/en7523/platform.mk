@@ -58,7 +58,7 @@ $(eval $(call add_define,IMAGE_BL23))
 IMAGE_BL23				:= 1
 endif
 
-ifneq ($(strip $(TCSUPPORT_CPU_AN7583)$(TCSUPPORT_CPU_EN7581)$(TCSUPPORT_CPU_AN7552)),)
+ifneq ($(strip $(TCSUPPORT_CPU_AN7583)$(TCSUPPORT_CPU_AN7581)$(TCSUPPORT_CPU_AN7552)),)
 ifeq ($(TCSUPPORT_CPU_AN7583),1)
 SOC_SUB_DIR				:= an7583
 EFUSE_DRIVER			:= efuse_ecc.c
@@ -153,7 +153,7 @@ ifeq ($(TCSUPPORT_BL2_OPTIMIZATION),)
 				${LZMA_SOURCES}
 				
 
-ifeq ($(TCSUPPORT_CPU_EN7581),1) # TODO handle TCSUPPORT_CPU_AN7583
+ifeq ($(TCSUPPORT_CPU_AN7581),1) # TODO handle TCSUPPORT_CPU_AN7583
 ifeq ($(MT7510_EN7512_FPGA_STAGE),)
 	BL2_SOURCES			+= ${ECNT_PLAT}/common/drivers/ddr_cal/an7581/Hal_io.c		\
 				${ECNT_PLAT}/common/drivers/ddr_cal/an7581/DDR3_dram_init.c		\
@@ -189,7 +189,7 @@ else
 				${ECNT_PLAT_SOC}/ecnt_avs.c							\
 				${ECNT_PLAT_SOC}/ecnt_scu_phy.c						\
 				${ECNT_PLAT}/common/drivers/efuse_load/en7523/efuse_load.c
-endif # TCSUPPORT_CPU_EN7581
+endif # TCSUPPORT_CPU_AN7581
 else
 ifeq ($(IMAGE_BL21),1)
 	BL2_SOURCES			+= 	lib/cpus/${ARCH}/cortex_a53.S			\
@@ -223,7 +223,7 @@ ifeq ($(IMAGE_BL22),1)
 				${ECNT_PLAT_SOC}/ecnt_system.c						\
 				${ECNT_PLAT_SOC}/ecnt_bl2_setup.c					\
 				${ECNT_PLAT}/common/ecnt_bl2_mem_params_desc.c
-ifneq ($(strip $(TCSUPPORT_CPU_AN7583)$(TCSUPPORT_CPU_EN7581)$(TCSUPPORT_CPU_AN7552)),)
+ifneq ($(strip $(TCSUPPORT_CPU_AN7583)$(TCSUPPORT_CPU_AN7581)$(TCSUPPORT_CPU_AN7552)),)
 	#BL2_SOURCES			+= ${ECNT_PLAT}/common/drivers/ddr_cal/${SOC_SUB_DIR}/dramc.c
 ifeq ($(TCSUPPORT_CPU_AN7583),1)
 	#BL2_SOURCES			+=	${ECNT_PLAT}/common/drivers/ddr_cal/${SOC_SUB_DIR}/dramc_selfrefresh_api.c	\
@@ -286,7 +286,7 @@ else
 				${ECNT_PLAT}/common/drivers/ddr_cal/${SOC_SUB_DIR}/DDR3_dram_init.c		\
 				${ECNT_PLAT}/common/drivers/ddr_cal/${SOC_SUB_DIR}/ANA_init_config.c		\	
 				${ECNT_PLAT}/common/drivers/efuse_load/${SOC_SUB_DIR}/efuse_load.c
-ifeq ($(TCSUPPORT_CPU_EN7581),1) # TODO handle TCSUPPORT_CPU_AN7583
+ifeq ($(TCSUPPORT_CPU_AN7581),1) # TODO handle TCSUPPORT_CPU_AN7583
 	BL2_SOURCES			+= ${ECNT_PLAT}/common/drivers/serdes/an7581/serdes_config.c
 endif
 	BL2_UNOPEN_SOURCES	+= ${ECNT_PLAT}/common/drivers/ddr_cal/${SOC_SUB_DIR}/dramc.c
@@ -326,7 +326,7 @@ ifeq ($(TCSUPPORT_CPU_AN7583),1)
 				${ECNT_PLAT}/common/drivers/ddr_cal/${SOC_SUB_DIR}/dramtest.c	\
 				${ECNT_PLAT}/common/drivers/avs/${SOC_SUB_DIR}/ecnt_avs.c
 endif
-ifeq ($(TCSUPPORT_CPU_EN7581),1)  # TODO handle TCSUPPORT_CPU_AN7583
+ifeq ($(TCSUPPORT_CPU_AN7581),1)  # TODO handle TCSUPPORT_CPU_AN7583
 	BL2_SOURCES			+= ${ECNT_PLAT}/common/drivers/serdes/an7581/serdes_config.c
 endif
 	BL2_UNOPEN_SOURCES	+= ${ECNT_PLAT}/common/drivers/ddr_cal/${SOC_SUB_DIR}/dramc.c \
@@ -419,7 +419,7 @@ ifeq ($(TCSUPPORT_GPT_ATF_SUPPORT),1)
 				common/tf_crc32.c
 endif
 
-ifneq ($(strip $(TCSUPPORT_CPU_AN7583)$(TCSUPPORT_CPU_EN7581)$(TCSUPPORT_CPU_AN7552)),)
+ifneq ($(strip $(TCSUPPORT_CPU_AN7583)$(TCSUPPORT_CPU_AN7581)$(TCSUPPORT_CPU_AN7552)),)
 ifneq ($(TCSUPPORT_BB_FIX_UNOPEN),0)
 ifeq ($(TCSUPPORT_ATF_RELEASE),)
 				BL2_UNOPEN_SOURCES		+=	${ECNT_PLAT}/common/drivers/efuse/$(EFUSE_DRIVER)	\
@@ -493,7 +493,7 @@ endif
 
 ifeq ($(MT7510_EN7512_FPGA_STAGE),)
 ifeq ($(TCSUPPORT_BL2_OPTIMIZATION),)
-ifeq ($(TCSUPPORT_CPU_EN7581),1)  # TODO handle TCSUPPORT_CPU_AN7583
+ifeq ($(TCSUPPORT_CPU_AN7581),1)  # TODO handle TCSUPPORT_CPU_AN7583
 	BL2_UNOPEN_SOURCES += ${ECNT_PLAT}/common/drivers/ddr_cal/an7581/dramc.c
 else
 	BL2_UNOPEN_SOURCES += ${ECNT_PLAT}/common/drivers/ddr_cal/en7523/dramc.c
@@ -523,7 +523,7 @@ endif
 				${ECNT_PLAT_SOC}/plat_topology.c					\
 				${ECNT_PLAT_SOC}/plat_pm.c							\
 				${ECNT_PLAT_SOC}/ecnt_trusted_boot.c
-ifneq ($(strip $(TCSUPPORT_CPU_AN7583)$(TCSUPPORT_CPU_EN7581)$(TCSUPPORT_CPU_AN7552)),)
+ifneq ($(strip $(TCSUPPORT_CPU_AN7583)$(TCSUPPORT_CPU_AN7581)$(TCSUPPORT_CPU_AN7552)),)
 ifeq ($(TCSUPPORT_CPU_AN7583),1)
 	BL31_SOURCES	+=	${ECNT_PLAT}/common/drivers/avs/${SOC_SUB_DIR}/ecnt_avs.c
 ifneq ($(TCSUPPORT_BB_FIX_UNOPEN),0)

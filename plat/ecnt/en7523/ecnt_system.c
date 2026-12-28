@@ -10,7 +10,7 @@
 #define FPGA_SYS_HCLK 40
 #if defined(TCSUPPORT_CPU_AN7583)
 #define ASIC_SYS_HCLK 100
-#elif defined(TCSUPPORT_CPU_EN7581) || defined(TCSUPPORT_CPU_AN7552)
+#elif defined(TCSUPPORT_CPU_AN7581) || defined(TCSUPPORT_CPU_AN7552)
 #define ASIC_SYS_HCLK 300
 #else
 #define ASIC_SYS_HCLK 250
@@ -67,7 +67,7 @@ typedef union {
 
 #pragma weak dramc_main
 
-#if defined(TCSUPPORT_CPU_EN7581) || defined(TCSUPPORT_CPU_AN7583) || defined(TCSUPPORT_CPU_AN7552)
+#if defined(TCSUPPORT_CPU_AN7581) || defined(TCSUPPORT_CPU_AN7583) || defined(TCSUPPORT_CPU_AN7552)
 extern void en7523_packageID_init(void);
 #else
 /*
@@ -116,7 +116,7 @@ unsigned long long dramc_main(void)
 
 	mmio_write_32(0x1fb00040, 1);
 	mmio_write_32(0x1fb00040, 0);
-    #if defined(TCSUPPORT_CPU_EN7581) || defined(TCSUPPORT_CPU_AN7552)
+    #if defined(TCSUPPORT_CPU_AN7581) || defined(TCSUPPORT_CPU_AN7552)
     if ((is_asic() == 0)) { /* fpga */
         __asm__ volatile ("dsb sy");
         udelay(100000);
@@ -139,8 +139,8 @@ static const char *ecnt_chip_name(void)
 {
 	if (isEN7523)
 		return "EN7523";
-	if (isEN7581)
-		return "EN7581";
+	if (isAN7581)
+		return "AN7581";
 	if (isAN7552)
 		return "AN7552";
 	if (isAN7583)
@@ -158,7 +158,7 @@ static const char *ecnt_package_name(void)
 	if (isEN7523) {
 		names = en7523_pkg_names;
 		count = ARRAY_SIZE(en7523_pkg_names);
-	} else if (isEN7581) {
+	} else if (isAN7581) {
 		names = an7581_pkg_names;
 		count = ARRAY_SIZE(an7581_pkg_names);
 	} else if (isAN7552) {
@@ -197,7 +197,7 @@ static void check_pkg_id(void)
 				ERROR("Unknow AN7552 Package ID.\n");
 				panic();
 			}
-		} else if (isEN7581) {
+		} else if (isAN7581) {
 			if(!(isAN7581GT || isAN7581PT || isAN7581CT || isAN7581DT ||
 				isAN7581ST || isAN7551PT || isAN7566PT || isAN7581IT ||
 				isAN7581FG || isAN7566GT || isAN7581FP || isAN7581FD ||
@@ -233,7 +233,7 @@ uint8_t support_emmc_feature (void)
 	uint8_t support = 1;
 
 	if (is_asic()) {
-		if(isEN7581) {
+		if(isAN7581) {
 			if(isAN7581CT || isAN7581DT) {
 				support = 0;
 			}
@@ -294,7 +294,7 @@ static void en7523_io_driving_strength_config(void)
 	// mmio_clrbits_32(0x1fa201e8, ((uint32_t)1 << 3));
 }
 
-#if (defined(TCSUPPORT_CPU_EN7581) && !defined(TCSUPPORT_CPU_AN7583)) || defined(TCSUPPORT_CPU_AN7552)
+#if (defined(TCSUPPORT_CPU_AN7581) && !defined(TCSUPPORT_CPU_AN7583)) || defined(TCSUPPORT_CPU_AN7552)
 static unsigned int get_bus_clk_per_us(void)
 {
     unsigned int val = mmio_read_32(RG_BUS_CLKDIV_SEL);
@@ -315,7 +315,7 @@ static unsigned int get_bus_clk_per_us(void)
     return (clk_per_us/(clk_div+1));
 }
 
-#if defined(TCSUPPORT_CPU_EN7581)
+#if defined(TCSUPPORT_CPU_AN7581)
 static void an7581_driving_strength_config(void)
 {
 	mmio_write_32(0x1fa2001c,0);
@@ -342,7 +342,7 @@ static void en7523_init(void)
 	}
 	else
 	{
-		#if (defined(TCSUPPORT_CPU_EN7581) && !defined(TCSUPPORT_CPU_AN7583)) || defined(TCSUPPORT_CPU_AN7552)
+		#if (defined(TCSUPPORT_CPU_AN7581) && !defined(TCSUPPORT_CPU_AN7583)) || defined(TCSUPPORT_CPU_AN7552)
         val = get_bus_clk_per_us();
         if (val==0)
             val = ASIC_SYS_HCLK;
@@ -356,14 +356,14 @@ static void en7523_init(void)
 	/* only allow existing package ID */
 	check_pkg_id();
 
-	/*TODO: add EN7581 power saving support*/
+	/*TODO: add AN7581 power saving support*/
 	if(isEN7523)
 	{
 		en7523_io_driving_strength_config();
 	}
 	
-#if 0//defined(TCSUPPORT_CPU_EN7581)
-	/*EN7581 SDK selects DDR4 16bit as default package*/
+#if 0//defined(TCSUPPORT_CPU_AN7581)
+	/*AN7581 SDK selects DDR4 16bit as default package*/
 	SET_R2C_MODE(R2C_NEW128);
 #endif
 
@@ -392,8 +392,8 @@ void ecnt_cpu_speedup(void)
 			return;
 		}
 	}
-#if defined(TCSUPPORT_CPU_EN7581)
-	else if(isEN7581)
+#if defined(TCSUPPORT_CPU_AN7581)
+	else if(isAN7581)
 	{
    	     en7523_armpll_set(cpu_freq_1200M);
 	}
@@ -513,17 +513,17 @@ int ecnt_system_init(unsigned long long *p_dram_size)
 	check_fpga();
 
 	bus_config();
-#if defined(TCSUPPORT_CPU_EN7523) || defined(TCSUPPORT_CPU_AN7583) || defined(TCSUPPORT_CPU_EN7581)
-	if(isEN7523 || isEN7581 || isAN7552 || isAN7583)
+#if defined(TCSUPPORT_CPU_EN7523) || defined(TCSUPPORT_CPU_AN7583) || defined(TCSUPPORT_CPU_AN7581)
+	if(isEN7523 || isAN7581 || isAN7552 || isAN7583)
 	{
 		en7523_init();
-#if defined(TCSUPPORT_CPU_EN7581) && !defined(TCSUPPORT_CPU_AN7583)
+#if defined(TCSUPPORT_CPU_AN7581) && !defined(TCSUPPORT_CPU_AN7583)
 		an7581_driving_strength_config();
 		/*set EMI clock*/
 		mmio_write_32(0x1fa201b8, 0x0);
 #endif
 
-		if(isEN7581 || isAN7552)
+		if(isAN7581 || isAN7552)
 		{
 			/* set MDIO clk to 1.5M*/
 			mmio_setbits_32(0x1fa2020c, ((uint32_t)0xf << 8));

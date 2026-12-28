@@ -132,12 +132,12 @@ unsigned int GET_NP_SCU_EMMC(void)
 	return ((get_np_scu_data(CR_NP_SCU_BOOT_TRAP_CONF_DEC) & BOOT_TRAP_CONF_DEC_EMMC_MASK) >> BOOT_TRAP_CONF_DEC_EMMC_OFFSET);
 }
 
-#if (defined(TCSUPPORT_CPU_EN7581) || defined(TCSUPPORT_CPU_AN7583)) && defined(IMAGE_BL2)
+#if (defined(TCSUPPORT_CPU_AN7581) || defined(TCSUPPORT_CPU_AN7583)) && defined(IMAGE_BL2)
 void SET_R2C_MODE(int mode)
 {
 	unsigned int data = 0;
 
-	data = get_np_scu_data(EN7581_R2C_SEL);
+	data = get_np_scu_data(AN7581_R2C_SEL);
 	switch(mode)
 	{
 		case R2C_OLD:
@@ -158,7 +158,7 @@ void SET_R2C_MODE(int mode)
 			printf("ERROR: unknown mode in SET_R2C_MODE\n");
 			break;
 	}
-	set_np_scu_data(EN7581_R2C_SEL, data);
+	set_np_scu_data(AN7581_R2C_SEL, data);
 }
 #endif
 

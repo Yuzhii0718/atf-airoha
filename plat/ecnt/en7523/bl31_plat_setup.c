@@ -25,14 +25,14 @@
 
 extern void bl31_db_entrypoint(void);
 extern int console_ecnt_register(uintptr_t baseaddr, console_t *console);
-#if (defined(TCSUPPORT_CPU_EN7581) || defined(TCSUPPORT_CPU_AN7583)) && \
+#if (defined(TCSUPPORT_CPU_AN7581) || defined(TCSUPPORT_CPU_AN7583)) && \
     !defined(TCSUPPORT_CPU_AN7552)
 extern int efuse_check_eco(void);
 #endif
 static entry_point_info_t bl32_ep_info;
 static entry_point_info_t bl33_ep_info;
 static console_t console;
-#if defined(TCSUPPORT_CPU_EN7581) || defined(TCSUPPORT_CPU_AN7583)
+#if defined(TCSUPPORT_CPU_AN7581) || defined(TCSUPPORT_CPU_AN7583)
 #define L2C_SRAM_CONFIG
 #endif
 #ifdef L2C_SRAM_CONFIG
@@ -66,7 +66,7 @@ extern void ca53_enable_icache(void);
 
 /* when CSR_L2C_CFG_MP0[0]==0, CSR_L2C_CFG_MP0[11:8]==0,1,2 for 128k,256k,512k L2 cache respectively.
  * when CSR_L2C_CFG_MP0[0]==1, CSR_L2C_CFG_MP0[11:8]==0,1,2 for 128k,256k,512k L2 sram respectively. */
-#if (defined(TCSUPPORT_CPU_EN7581)) && (!defined(TCSUPPORT_CPU_AN7583))
+#if (defined(TCSUPPORT_CPU_AN7581)) && (!defined(TCSUPPORT_CPU_AN7583))
 static unsigned int l2c_config[] = {0x101/*256K_L2C+256K_SRAM*/, 0x301/*512K_SRAM*/, 0x300/*512K_L2C*/};
 static char *l2c_type_name[] = {"256K_L2C+256K_SRAM", "512K_SRAM", "512K_L2C"};
 static unsigned int t_size[] = {S_256K, S_512K, 0};
@@ -77,7 +77,7 @@ static unsigned int t_size[] = {S_128K, S_256K, 0};
 #endif
 #ifdef L2C_SRAM_VERIFY
 #define L2C_SRAM_INTER_BASE (0x08000000)
-#if (defined(TCSUPPORT_CPU_EN7581)) && (!defined(TCSUPPORT_CPU_AN7583))
+#if (defined(TCSUPPORT_CPU_AN7581)) && (!defined(TCSUPPORT_CPU_AN7583))
 #define L2C_SRAM_EXTER_BASE (0x1EF00000)
 #else
 #define L2C_SRAM_EXTER_BASE (0x1EFC0000)
@@ -92,7 +92,7 @@ static unsigned long t_pat[] = {0xa5a5a5a5a5a5a5a5, 0x5a5a5a5a5a5a5a5a, 0xffffff
 
 unsigned long long calculate_dram_size(void)
 {    
-#if defined(TCSUPPORT_CPU_EN7581) || defined(TCSUPPORT_CPU_AN7583)
+#if defined(TCSUPPORT_CPU_AN7581) || defined(TCSUPPORT_CPU_AN7583)
 	return S_8G;
 #else
 	return S_2G;
@@ -103,7 +103,7 @@ unsigned long long calculate_dram_size(void)
 static void platform_setup_cpu(void)
 {
 	/* Set Core to AArch64 */
-#if (defined(TCSUPPORT_CPU_EN7581)) && (!defined(TCSUPPORT_CPU_AN7583))
+#if (defined(TCSUPPORT_CPU_AN7581)) && (!defined(TCSUPPORT_CPU_AN7583))
 	mmio_setbits_32((MCUCFG_BASE + 0x3C), 0xf << 12); /* for cpu0~3 */
 #else
 	mmio_setbits_32((MCUCFG_BASE + 0x3C), 0x3 << 12); /* for cpu0~1 */
@@ -393,7 +393,7 @@ void bl31_plat_arch_setup(void)
     l2c_sram_config(l2t_full_l2c);
 #endif
 
-#if (defined(TCSUPPORT_CPU_EN7581) || defined(TCSUPPORT_CPU_AN7583)) && \
+#if (defined(TCSUPPORT_CPU_AN7581) || defined(TCSUPPORT_CPU_AN7583)) && \
     !defined(TCSUPPORT_CPU_AN7552)
 	if (1 == efuse_check_eco())
 	{

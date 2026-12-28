@@ -38,11 +38,11 @@ typedef union {
 } SYS_GLOBAL_PARM_T ;
 
 /* CHIP SCU registers */
-#if defined(TCSUPPORT_CPU_EN7523) || defined(TCSUPPORT_CPU_EN7581) || defined(TCSUPPORT_CPU_AN7583) || defined(TCSUPPORT_CPU_AN7552)
+#if defined(TCSUPPORT_CPU_EN7523) || defined(TCSUPPORT_CPU_AN7581) || defined(TCSUPPORT_CPU_AN7583) || defined(TCSUPPORT_CPU_AN7552)
 #define CR_CHIP_SCU_SPI_CLK			            (CR_CHIP_SCU_BASE + 0x1C4)
 #define CR_CHIP_SCU_NP_BUS_DOM_CLK_GAT			(CR_CHIP_SCU_BASE + 0x1E4)
 
-#if defined(TCSUPPORT_CPU_EN7581) || defined(TCSUPPORT_CPU_AN7583) || defined(TCSUPPORT_CPU_AN7552)
+#if defined(TCSUPPORT_CPU_AN7581) || defined(TCSUPPORT_CPU_AN7583) || defined(TCSUPPORT_CPU_AN7552)
 #define CR_CHIP_SCU_NP_PER_DOM_CLK_GAT_1		(CR_CHIP_SCU_BASE + 0x1EC)
 #define CR_CHIP_SCU_NP_PER_DOM_CLK_GAT_2		(CR_CHIP_SCU_BASE + 0x200)
 #define CR_CHIP_SCU_IOMUX_CTRL_1				(CR_CHIP_SCU_BASE + 0x214)
@@ -215,7 +215,7 @@ extern unsigned int GET_NP_SCU_EMMC(void);
 extern void SET_IS_DDR4(unsigned int val);
 extern void SET_PACKAGE_ID(unsigned int val);
 extern void set_boot_from_spi_ejtag_enable(unsigned int isEnabled);
-#if (defined(TCSUPPORT_CPU_EN7581) || defined(TCSUPPORT_CPU_AN7583)) && defined(IMAGE_BL2)
+#if (defined(TCSUPPORT_CPU_AN7581) || defined(TCSUPPORT_CPU_AN7583)) && defined(IMAGE_BL2)
 extern void SET_R2C_MODE(int mode);
 #endif
 

@@ -167,12 +167,12 @@ static void parallel_nand_chip_select_by_page(u32 *p_page_number)
  * PURPOSE : Apply the AC timing of the detected device.
  *------------------------------------------------------------------------------------
  */
-#if !defined(TCSUPPORT_CPU_EN7581)
+#if !defined(TCSUPPORT_CPU_AN7581)
 static void parallel_nand_setting_timing(void)
 {
 	PARALLEL_NFI_SET_TIMING(ptr_dev_info_t->timing_setting);
 }
-#endif /* !defined(TCSUPPORT_CPU_EN7581) */
+#endif /* !defined(TCSUPPORT_CPU_AN7581) */
 
 /*------------------------------------------------------------------------------------
  * FUNCTION: static void parallel_nand_initial_hw( void )
@@ -543,9 +543,9 @@ SPI_NAND_FLASH_RTN_T parallel_nand_probe(struct SPI_NAND_FLASH_INFO_T *ptr_rtn_d
 	}
 
 	if (!isFPGA) {
-		/* EN7581 has to keep the _PARALLEL_NFI_REGS_ACCCON hardware default,
+		/* AN7581 has to keep the _PARALLEL_NFI_REGS_ACCCON hardware default,
 		 * and an FPGA has no calibrated timing to program. */
-#if !defined(TCSUPPORT_CPU_EN7581)
+#if !defined(TCSUPPORT_CPU_AN7581)
 		parallel_nand_setting_timing();
 #endif
 	}

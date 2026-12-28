@@ -5648,7 +5648,7 @@ SPI_NAND_FLASH_RTN_T SPI_NAND_Flash_Init(u32 rom_base)
 			 * flash data damaging.
 			 */
 			dma_on = 1;
-#if defined(TCSUPPORT_CPU_EN7523) && !defined(TCSUPPORT_CPU_EN7581) && !defined(TCSUPPORT_CPU_AN7552) && !defined(TCSUPPORT_CPU_AN7583)
+#if defined(TCSUPPORT_CPU_EN7523) && !defined(TCSUPPORT_CPU_AN7581) && !defined(TCSUPPORT_CPU_AN7552) && !defined(TCSUPPORT_CPU_AN7583)
 			/* EN7523 SoC only, see above for UART_TX bootstrap pin issue */
 			if (!(get_sfc_strap() & 0x04))
 				dma_on = 0;
