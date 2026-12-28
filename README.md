@@ -51,7 +51,7 @@ SOC=<an7581|an7583|an7552|en7523> ./build.sh --help      # show usage
 >
 > - **an7581 / an7583** — BL2 (AArch32) + BL31 (AArch64), built from source.
 > - **an7552** — BL2 (AArch32) + BL31 (AArch64), built from source.
-> - **en7523** — BL2 (AArch32) + BL31 (AArch64, with `EFUSE_DISABLE`) + open-source BL1
+> - **en7523** — BL2 (AArch32) + BL31 (AArch64) + open-source BL1
 >   (built from the reimplementation under `plat/ecnt/en7523/bl1/`, a flat AArch32
 >   binary ≤2KB). No prebuilt BL1/BL31 blobs are used. The standalone `bl1` target
 >   is only valid for en7523.

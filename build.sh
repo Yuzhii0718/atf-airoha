@@ -13,7 +13,7 @@
 #
 #   an7581 / an7583 : BL2 (aarch32) + BL31 built from source (aarch64).
 #   an7552 : BL2 (aarch32) + BL31 built from source (aarch64).
-#   en7523: BL2 (aarch32) + BL31 built from source (aarch64, EFUSE_DISABLE),
+#   en7523: BL2 (aarch32) + BL31 built from source (aarch64),
 #           and BL1 built from the open-source reimplementation under
 #           plat/ecnt/en7523/bl1/ (flat AArch32 binary, <=2KB).
 #           No prebuilt BL1/BL31 blobs are used anymore.
@@ -81,10 +81,11 @@ esac
 
 # an7581 / an7583 / an7552 build BL31 from source (aarch64) and use the eMMC /
 # GPT based FIP storage.  en7523 builds BL31 from source as well (AArch64, the
-# only BL31 flavour TF-A supports) but with EFUSE_DISABLE, because the EN7523
-# eFuse driver is only shipped as closed prebuilt objects for aarch32 BL2.
+# only BL31 flavour TF-A supports) and links the aarch64 EN7523 eFuse object
+# from plat/ecnt/blobs/en7523/bl31/efuse.o (ported from ATF v2.16.0), while BL2
+# still uses the aarch32 prebuilt objects under blobs/en7523/bl22/ and bl23/.
 # en7523 BL1 is built from the open-source reimplementation under
-# plat/ecnt/en7523/bl1/; prebuilt BL1/BL31 blobs are no longer used.
+# plat/ecnt/en7523/bl1/; prebuilt BL1/BL31 images are no longer used.
 case "${SOC}" in
     an7552)
         SOC_EMMC_FLAG=""
@@ -589,23 +590,12 @@ build_bl31() {
 
     cd "${ATF_DIR}"
 
-    # EN7523: the eFuse driver is closed source and only shipped as aarch32
-    # objects, so BL31 is built with the in-tree EFUSE_DISABLE configuration:
-    # efuse_init() is not called and the eFuse SMC handler answers
-    # "not supported" (see ecnt_plat_common.c) instead of failing to link.
-    local BL31_MAKE_VARS=""
-    local BL31_MAKE_ENV=()
-    if [ "${SOC}" = "en7523" ]; then
-        BL31_MAKE_VARS="EFUSE_DISABLE=1"
-        BL31_MAKE_ENV=(env "BSP_CFLAGS=${BSP_CFLAGS} -DEFUSE_DISABLE")
-    fi
-
     # BL2 and BL31 share build/${PLAT}/release: always start from an empty tree,
     # otherwise the BL31 link can pick up the aarch32 libc/libmbedtls built for BL2.
     clean_atf_tree "build/${PLAT}/release/bl31.bin" "${COMMON_BL31_FLAGS}"
 
-    "${BL31_MAKE_ENV[@]}" make -j$(nproc) ${COMMON_BL31_FLAGS} \
-        ${BL31_MAKE_VARS} ${OPTEE_BL31_OPT} bl31
+    make -j$(nproc) ${COMMON_BL31_FLAGS} \
+        ${OPTEE_BL31_OPT} bl31
 
     local BL31_BIN="build/${PLAT}/release/bl31.bin"
     if [ ! -f "${BL31_BIN}" ]; then

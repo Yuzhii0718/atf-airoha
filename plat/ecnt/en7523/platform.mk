@@ -701,9 +701,8 @@ endif
 endif
 else
 				
-ifeq ($(EFUSE_DISABLE),)
-	BL31_SOURCES		+=	${ECNT_PLAT}/common/drivers/efuse/efuse.c
-endif
+	# EN7523 BL31 links the aarch64 prebuilt efuse.o from blobs/en7523/bl31/.
+	BL31_UNOPEN_SOURCES	+=	${ECNT_PLAT}/common/drivers/efuse/$(EFUSE_DRIVER)
 	BL31_SOURCES		+= \
 				${ECNT_PLAT_SOC}/ecnt_avs.c							\
 				${ECNT_PLAT_SOC}/ecnt_scu_phy.c
