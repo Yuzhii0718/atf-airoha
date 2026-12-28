@@ -73,21 +73,13 @@ extern void en7523_packageID_init(void);
 /*
  * EN7523 family (EN7523 / EN7562 / EN7529) package ID.
  *
- * Unlike the other SoCs, the package ID is not exposed by a dedicated SCU
- * register: it is programmed into the eFuse and has to be read back and saved
- * into the NP-SCU scratch register SCREG_WR1. That register is the only place
- * later stages read the package ID from (U-Boot get_pkgid(), Linux
- * airoha-cpufreq), so it must be filled in here.
+ * Unlike other SoCs, the EN7523 pre-built eFuse blobs does not provide a
+ * `packageID_init` function; therefore, it must be implemented here.
  *
  * The first two eFuse bytes hold (little endian):
  *   bit  3      : remark mode selector   [ef_read_parse(3, 1, ...)]
  *   bits [8:4]  : package ID, normal mode
  *   bits [13:9] : package ID, remark mode
- *
- * Leaving SCREG_WR1 untouched means every later stage reads the reset value
- * 0 == EN7529DU: U-Boot and Linux mis-detect the SoC and Linux then selects
- * the wrong maximum CPU frequency for the part (e.g. 1.2 GHz on a 1.0 GHz
- * package), which makes the system unstable.
  */
 void en7523_packageID_init(void)
 {
@@ -141,6 +133,57 @@ static void check_fpga(void)
 		_isFPGA = 1;
 
 	SET_IS_FPGA(_isFPGA);
+}
+
+static const char *ecnt_chip_name(void)
+{
+	if (isEN7523)
+		return "EN7523";
+	if (isEN7581)
+		return "EN7581";
+	if (isAN7552)
+		return "AN7552";
+	if (isAN7583)
+		return "AN7583";
+
+	return "Unknown";
+}
+
+static const char *ecnt_package_name(void)
+{
+	const char *const *names;
+	unsigned int count;
+	unsigned int id = GET_PACKAGE_ID();
+
+	if (isEN7523) {
+		names = en7523_pkg_names;
+		count = ARRAY_SIZE(en7523_pkg_names);
+	} else if (isEN7581) {
+		names = an7581_pkg_names;
+		count = ARRAY_SIZE(an7581_pkg_names);
+	} else if (isAN7552) {
+		names = an7552_pkg_names;
+		count = ARRAY_SIZE(an7552_pkg_names);
+	} else if (isAN7583) {
+		names = an7583_pkg_names;
+		count = ARRAY_SIZE(an7583_pkg_names);
+	} else {
+		return NULL;
+	}
+
+	if (id >= count || names[id] == NULL)
+		return NULL;
+
+	return names[id];
+}
+
+static void ecnt_model_info_dump(void)
+{
+	const char *pkg_name = ecnt_package_name();
+
+	NOTICE("SoC: %s package %s (HIR 0x%x, pkg id %u)\n",
+		ecnt_chip_name(), pkg_name ? pkg_name : "unknown",
+		GET_HIR(), GET_PACKAGE_ID());
 }
 
 #if defined(TCSUPPORT_CPU_EN7523)
@@ -503,6 +546,8 @@ int ecnt_system_init(unsigned long long *p_dram_size)
 		}
 
 		ecnt_cpu_speedup();
+		/* report the SoC model */
+		ecnt_model_info_dump();
 		/* report the effective CPU frequency configuration */
 		ecnt_cpu_freq_info_dump();
 		/* when boot from flash, ejtag will default on, and LAN LED is wrong. */

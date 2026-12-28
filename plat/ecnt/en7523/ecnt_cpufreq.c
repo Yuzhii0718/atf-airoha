@@ -1,13 +1,8 @@
 
-#if defined(IMAGE_BL2) || defined(IMAGE_BL31)
 #include <stdio.h>
 #include <lib/mmio.h>
 #include <drivers/delay_timer.h>
 #include <common/debug.h>
-#else /* UBoot */
-#include <asm/io.h>
-#include <common.h>
-#endif
 #include <ecnt_avs.h>
 #include <asm/tc3162.h>
 #include <ecnt_pkgid.h>
@@ -63,108 +58,36 @@
 #define WT_PROTECT_MAGIC    (0x80)
 #endif
 
-#if defined(IMAGE_BL2) || defined(IMAGE_BL31)
 #define	writeReg(reg, data) mmio_write_32(reg, data)
 #define readReg(reg)        mmio_read_32(reg)
-#else /* UBoot */
-#define VPint   *(volatile unsigned int *)
-#define	writeReg(reg, data)	(VPint(reg) = data)
-#define	readReg(reg)		(VPint(reg))
-#endif
 
 #define VAL_0               (0)
 #define VAL_1               (1)
 
 #if defined(TCSUPPORT_CPU_EN7581) || defined(TCSUPPORT_CPU_AN7583)
-/* PCW/POSDIV are derived from the target frequency:
- *   <  1000MHz : posdiv = 1 -> freq = pcw * 25
- *   >= 1000MHz : posdiv = 0 -> freq = pcw * 50
- * The 1250~1600MHz entries are the overclocking steps (pcw = freq / 50) and
- * match what the OpenWrt overclock helper programs into the PLL directly.
- */
+/* < 1000MHz: posdiv=1 -> freq = pcw * 25; >= 1000MHz: posdiv=0 -> pcw * 50 */
 static unsigned char cpu_freq_config_pcw[]=     { 0x14, 0x16, 0x18, 0x1A, 0x1C, 0x1E, 0x20, 0x22, 0x24, 0x26,
-                                                  0x14, 0x15, 0x16, 0x17, 0x18,
-                                                  0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F, 0x20};
+                                                  0x14, 0x15, 0x16, 0x17, 0x18};
 static unsigned char cpu_freq_config_posdiv[]=  {VAL_1,VAL_1,VAL_1,VAL_1,VAL_1,VAL_1,VAL_1,VAL_1,VAL_1,VAL_1,
-                                                 VAL_0,VAL_0,VAL_0,VAL_0,VAL_0,
-                                                 VAL_0,VAL_0,VAL_0,VAL_0,VAL_0,VAL_0,VAL_0,VAL_0};
-static char *clk_src_name[]={"xtal(50MHz)","armpll(500~1600MHz)","pll1(540MHz)","pll2(400MHz)"};
+                                                 VAL_0,VAL_0,VAL_0,VAL_0,VAL_0};
+static char *clk_src_name[]={"xtal(50MHz)","armpll(500~1200MHz)","pll1(540MHz)","pll2(400MHz)"};
 #elif defined(TCSUPPORT_CPU_AN7552)
-/* AN7552: < 1000MHz -> posdiv = 1 -> freq = pcw * 25
- *          >= 1000MHz -> posdiv = 0 -> freq = pcw * 50
- * The 1000..1200MHz entries (index 10..14) are the same as EN7581/AN7583,
- * so the OPP range stops at 1.2GHz like the EN7523 family.
- */
+/* < 1000MHz: posdiv=1 -> freq = pcw * 25; >= 1000MHz: posdiv=0 -> pcw * 50 */
 static unsigned char cpu_freq_config_pcw[]=     { 0x14, 0x16, 0x18, 0x1A, 0x1C, 0x1E, 0x20, 0x22, 0x24, 0x26,
                                                   0x14, 0x15, 0x16, 0x17, 0x18};
 static unsigned char cpu_freq_config_posdiv[]=  {VAL_1,VAL_1,VAL_1,VAL_1,VAL_1,VAL_1,VAL_1,VAL_1,VAL_1,VAL_1,
                                                  VAL_0,VAL_0,VAL_0,VAL_0,VAL_0};
 static char *clk_src_name[]={"xtal(50MHz)","armpll(500~1200MHz)","pll1(540MHz)","pll2(400MHz)"};
 #else
-/*
- * SYSPLL PCW values, index == enum e_cpu_freq.
- *
- * freq = pcw * xtal / 2  (the non-secure clk-en7523 driver derives the value
- * with the same formula: pcw = freq * 2 / xtal), so
- *   25MHz xtal: pcw = freq * 2 / 25  ->  500MHz = 0x28, 950MHz = 0x4c, 1.0GHz = 0x50 ...
- *   20MHz xtal: pcw = freq * 2 / 20  ->  500MHz = 0x32, 950MHz = 0x5f, 1.0GHz = 0x64 ...
- * The tables must cover every index the non-secure world may request, i.e.
- * 500..1200MHz (index 0..14) - the same range the vendor BL31 offers (its
- * armpll_clk_MHz[]/pcw[]/posdiv[] are 15 entries long, 500..1200MHz).  A
- * shorter table made the kernel's 1.0GHz request (EN7562CT, index 10) fail
- * with "ERROR: invalid cpuFreq:10 (valid range: 0~9)" on every OPP update.
- * Note the 7-bit PCW field caps the 20MHz xtal at 1250MHz, which is why the
- * overclocking indices (1250MHz and up) are not offered here.
- */
 static unsigned char cpu_freq_config_xtal25M[]= {0x28, 0x2c, 0x30, 0x34, 0x38, 0x3c, 0x40, 0x44, 0x48, 0x4c,
                                                  0x50, 0x54, 0x58, 0x5c, 0x60};
 static unsigned char cpu_freq_config_xtal20M[]= {0x32, 0x37, 0x3C, 0x41, 0x46, 0x4B, 0x50, 0x55, 0x5A, 0x5F,
                                                  0x64, 0x69, 0x6e, 0x73, 0x78};
 static char *clk_src_name[]={"xtal(20/25MHz)","armpll(500~1200MHz)","pll1(540MHz)","pll2(500MHz)"};
 #endif
-//static unsigned int  voltage_config[]         ={ 115,  115,  115,  115,  115,  115,  125,  125,  125,  125};	//YMC mark for new AVS FW
-static unsigned int  armpll_clk_MHz[]         = {  500,  550,  600,  650,  700,  750,  800,  850,  900,  950,
-                                                 1000, 1050, 1100, 1150, 1200,
-                                                 1250, 1300, 1350, 1400, 1450, 1500, 1550, 1600};
-
-/*
- * Vendor guaranteed maximum CPU frequency. Anything above this is
- * overclocking: stability depends on the silicon and the cooling, and the AVS
- * voltage is NOT scaled together with the frequency (AVS_Set() is disabled
- * under the "YMC mark for new AVS FW" block in en7523_armpll_set()).
- */
-#define CPU_FREQ_SPEC_MAX_MHZ	(1200U)
+static unsigned int armpll_clk_MHz[] = {  500,  550,  600,  650,  700,  750,  800,  850,  900,  950, 1000, 1050, 1100, 1150, 1200};
 
 static unsigned int clk_divider_config[]={0x0, 0xa, 0xb, 0x1d};
-
-/*
- * Number of OPP entries that can really be programmed into the ARM PLL.
- *
- * Always derive the limit from the real table size, so an out-of-range index
- * coming from the non-secure world (AVS_OP_FREQ_DYN_ADJ) can never index past
- * the tables.  It must stay equal to the number of enum e_cpu_freq values the
- * platform defines (cpu_freq_last), otherwise valid requests coming from
- * airoha-cpufreq (e.g. 1.0GHz == index 10 on EN7562CT) get rejected.
- */
-static unsigned int cpu_freq_table_len(void)
-{
-#if defined(TCSUPPORT_CPU_EN7581) || defined(TCSUPPORT_CPU_AN7583) || defined(TCSUPPORT_CPU_AN7552)
-	return sizeof(cpu_freq_config_pcw) / sizeof(cpu_freq_config_pcw[0]);
-#else
-	return sizeof(cpu_freq_config_xtal25M) / sizeof(cpu_freq_config_xtal25M[0]);
-#endif
-}
-
-static int is_valid_cpu_freq(enum e_cpu_freq cpuFreq)
-{
-	if ((unsigned int)cpuFreq >= cpu_freq_table_len()) {
-		printf("ERROR: invalid cpuFreq:%d (valid range: 0~%u)\n",
-		       (int)cpuFreq, cpu_freq_table_len() - 1);
-		return 0;
-	}
-
-	return 1;
-}
 
 
 void set_cpu_domain_clk_gating(enum cpu_domain_clk_gating pll, int isEnable)
@@ -175,7 +98,7 @@ void set_cpu_domain_clk_gating(enum cpu_domain_clk_gating pll, int isEnable)
 	if(isEnable) {
         val |= ((uint32_t)1 << (int)pll);
 	} else {
-	    val &= (~((uint32_t)1 << (int)pll));
+	val &= (~((uint32_t)1 << (int)pll));
 	}
     writeReg(CR_CPU_CLK_GATING, val);
 }
@@ -209,7 +132,7 @@ enum e_div_sel divider_sel_enum_get(unsigned int divider)
 int isXtalClk25M (void)
 {
     unsigned int val;
-    
+
     val = readReg(CR_RGS_ECC_SEL);
 
     if (val&(1<<19)) /* XTAL==25MHz */
@@ -241,7 +164,7 @@ int clk_src_switch (enum e_clk_src clk_src)
 
     /* enable clk_src */
     if (clk_src!=clk_src_xtal) /* src_xtal is always on and can't be disabled, so no need to enable. */
-	    set_cpu_domain_clk_gating((clk_src-1), 1);
+	set_cpu_domain_clk_gating((clk_src-1), 1);
 
     /* set "L2C SRAM interface and MCU_BIU clock divider" as "1/1*CPU Clock" for XTAL or "1/2*CPU Clock" for others */
     val = readReg(CR_ACLKEN_DIV);
@@ -340,16 +263,16 @@ unsigned int curr_armpll_clk_get (void)
         freq = (pcw*25);
     else {
 		if(isEN7581){
-	        printf("ERROR: can't get armpll due to wrong posdiv:%d (CPUPLL_SDM_PCW:0x%x, CPUPLL_SDM_PCW_CHG:0x%x)\n",
-	                (int)posdiv, readReg(CR_CPUPLL_SDM_PCW), readReg(CR_CPUPLL_SDM_PCW_CHG));
+	printf("ERROR: can't get armpll due to wrong posdiv:%d (CPUPLL_SDM_PCW:0x%x, CPUPLL_SDM_PCW_CHG:0x%x)\n",
+	(int)posdiv, readReg(CR_CPUPLL_SDM_PCW), readReg(CR_CPUPLL_SDM_PCW_CHG));
 		}else{
-	        printf("ERROR: can't get armpll due to wrong posdiv:%d (CPUPLL_SDM_PCW:0x%x, CR_CPUPLL_SDM_SSC_PRD:0x%x)\n",
+	printf("ERROR: can't get armpll due to wrong posdiv:%d (CPUPLL_SDM_PCW:0x%x, CR_CPUPLL_SDM_SSC_PRD:0x%x)\n",
                 (int)posdiv, readReg(CR_CPUPLL_SDM_PCW), readReg(CR_CPUPLL_SDM_SSC_PRD));
 		}
-	
+
         return 0;
     }
-    
+
     for (i=0; i<cpu_freq_last; i++) {
         if (freq == armpll_clk_MHz[i])
             break;
@@ -360,11 +283,11 @@ unsigned int curr_armpll_clk_get (void)
     }
     else {
 		if(isEN7581){
-	        printf("ERROR: can't get armpll due to wrong freq:%d (CPUPLL_SDM_PCW:0x%x, CPUPLL_SDM_PCW_CHG:0x%x)\n",
-	                (int)freq, readReg(CR_CPUPLL_SDM_PCW), readReg(CR_CPUPLL_SDM_PCW_CHG));
+	printf("ERROR: can't get armpll due to wrong freq:%d (CPUPLL_SDM_PCW:0x%x, CPUPLL_SDM_PCW_CHG:0x%x)\n",
+	(int)freq, readReg(CR_CPUPLL_SDM_PCW), readReg(CR_CPUPLL_SDM_PCW_CHG));
 		}else if((isAN7552) || (isAN7583)){
-	        printf("ERROR: can't get armpll due to wrong freq:%d (CPUPLL_SDM_PCW:0x%x, CR_CPUPLL_SDM_SSC_PRD:0x%x)\n",
-	                (int)freq, readReg(CR_CPUPLL_SDM_PCW), readReg(CR_CPUPLL_SDM_SSC_PRD));		
+	printf("ERROR: can't get armpll due to wrong freq:%d (CPUPLL_SDM_PCW:0x%x, CR_CPUPLL_SDM_SSC_PRD:0x%x)\n",
+	(int)freq, readReg(CR_CPUPLL_SDM_PCW), readReg(CR_CPUPLL_SDM_SSC_PRD));
 		}
 		else{
 			printf("Unknown Chip id!\n");
@@ -380,7 +303,7 @@ unsigned int curr_armpll_clk_get (void)
         isXtal25M=1;
         val = readReg(CR_SYSPLL_PCW_25M);
         val2 = ((val>>XTAL_SHIFT)&XTAL_MASK);
-        for (i=0; i< (int)cpu_freq_table_len(); i++) {
+        for (i=0; i< cpu_freq_last; i++) {
             if (val2 == cpu_freq_config_xtal25M[i])
                 break;
         }
@@ -388,13 +311,13 @@ unsigned int curr_armpll_clk_get (void)
     else { /* XTAL==20MHz */
         val = readReg(CR_SYSPLL_PCW_20M);
         val2 = ((val>>XTAL_SHIFT)&XTAL_MASK);
-        for (i=0; i< (int)cpu_freq_table_len(); i++) {
+        for (i=0; i< cpu_freq_last; i++) {
             if (val2 == cpu_freq_config_xtal20M[i])
                 break;
         }
     }
 
-    if (i< (int)cpu_freq_table_len())
+    if (i< cpu_freq_last)
         return armpll_clk_MHz[i];
     else {
         printf("ERROR: can't get armpll (isXtal25M:%d, SYSPLL_PCW value:0x%x)\n", isXtal25M, val);
@@ -490,25 +413,25 @@ static int confirm_armpll(enum e_cpu_freq cpuFreq)
     val = (((readReg(CR_CPUPLL_SDM_PCW))>>PCW_SHIFT)&PCW_MASK);
 
 	if (val!=cpu_freq_config_pcw[cpuFreq]) {
-        printf("ERROR(%s): val:0x%x != config_pcw[%d]:0x%x (CR_CPUPLL_SDM_PCW:0x%x)\n", __func__, 
+        printf("ERROR(%s): val:0x%x != config_pcw[%d]:0x%x (CR_CPUPLL_SDM_PCW:0x%x)\n", __func__,
                 val, cpuFreq, cpu_freq_config_pcw[cpuFreq], readReg(CR_CPUPLL_SDM_PCW));
         return -1;
     }
 	if(isEN7581){
-    	val = (((readReg(CR_CPUPLL_SDM_PCW_CHG))>>POSDIV_SHIFT)&POSDIV_MASK);
-    	if (val!=cpu_freq_config_posdiv[cpuFreq]) {
-    	    printf("ERROR(%s): val:0x%x != config_posdiv[%d]:0x%x (CR_CPUPLL_SDM_PCW_CHG:0x%x)\n", __func__, 
-    	            val, cpuFreq, cpu_freq_config_posdiv[cpuFreq], readReg(CR_CPUPLL_SDM_PCW_CHG));
-    	    return -1;
-    	}
+	val = (((readReg(CR_CPUPLL_SDM_PCW_CHG))>>POSDIV_SHIFT)&POSDIV_MASK);
+	if (val!=cpu_freq_config_posdiv[cpuFreq]) {
+	printf("ERROR(%s): val:0x%x != config_posdiv[%d]:0x%x (CR_CPUPLL_SDM_PCW_CHG:0x%x)\n", __func__,
+	val, cpuFreq, cpu_freq_config_posdiv[cpuFreq], readReg(CR_CPUPLL_SDM_PCW_CHG));
+	return -1;
+	}
 	}else if((isAN7552) || (isAN7583))
 	{
-    	val = (((readReg(CR_CPUPLL_SDM_SSC_PRD))>>POSDIV_SHIFT)&POSDIV_MASK);
-    	if (val!=cpu_freq_config_posdiv[cpuFreq]) {
-    	    printf("ERROR(%s): val:0x%x != config_posdiv[%d]:0x%x (CR_CPUPLL_SDM_PCW_CHG:0x%x)\n", __func__, 
-    	            val, cpuFreq, cpu_freq_config_posdiv[cpuFreq], readReg(CR_CPUPLL_SDM_SSC_PRD));
-    	    return -1;
-    	}		
+	val = (((readReg(CR_CPUPLL_SDM_SSC_PRD))>>POSDIV_SHIFT)&POSDIV_MASK);
+	if (val!=cpu_freq_config_posdiv[cpuFreq]) {
+	printf("ERROR(%s): val:0x%x != config_posdiv[%d]:0x%x (CR_CPUPLL_SDM_PCW_CHG:0x%x)\n", __func__,
+	val, cpuFreq, cpu_freq_config_posdiv[cpuFreq], readReg(CR_CPUPLL_SDM_SSC_PRD));
+	return -1;
+	}
 	}else
 	{
 		printf("Unknown Chip id!\n");
@@ -538,9 +461,6 @@ static int confirm_armpll(enum e_cpu_freq cpuFreq)
 int an7552_bootup_clk_src_switch(enum e_cpu_freq cpuFreq)
 {
     unsigned int val;
-
-    if (!is_valid_cpu_freq(cpuFreq))
-        return -1;
 
     /* disable PLL Write Protect */
     val = readReg(CR_PLL_WR_PROTECT);
@@ -587,33 +507,6 @@ int an7552_bootup_clk_src_switch(enum e_cpu_freq cpuFreq)
 int en7523_armpll_set(enum e_cpu_freq cpuFreq)
 {
     unsigned int val;
-#if 0	//YMC mark for new AVS FW
-    AVS_STATUS_T ret;
-
-
-    /* adjust voltage if needed */
-    val = AVS_Get_Vcore();
-    if (val != voltage_config[cpuFreq]) {
-        ret = AVS_Set(voltage_config[cpuFreq]);
-        if (ret!=AVS_OK) {
-            printf("ERROR: AVS_Set failed (ErrCode:%d) for voltage_config[%d]:%d\n", ret, cpuFreq, voltage_config[cpuFreq]);
-            /* default voltage is 1.15V which can support cpufreq up to 750 MHz*/
-            if (cpuFreq>cpu_freq_750M) {
-                cpuFreq = cpu_freq_750M;
-                AVS_Set(voltage_config[cpuFreq]);
-            }
-        }
-    }
-#endif
-	
-	/* reject an out-of-range OPP index before touching any PLL register */
-	if (!is_valid_cpu_freq(cpuFreq))
-		return -1;
-
-	if (armpll_clk_MHz[cpuFreq] > CPU_FREQ_SPEC_MAX_MHZ)
-		printf("WARNING: overclocking ARMPLL to %uMHz (spec max %uMHz), "
-		       "AVS voltage is not scaled\n",
-		       armpll_clk_MHz[cpuFreq], CPU_FREQ_SPEC_MAX_MHZ);
 
 	/* switch to PLL2_CLK */
 	if (clk_src_switch(clk_src_pll2)) {
@@ -635,7 +528,7 @@ int en7523_armpll_set(enum e_cpu_freq cpuFreq)
     /* wait for 0.5us at least */
     udelay(1);
 
-	/* switch to ARMPLL_CLK */	  
+	/* switch to ARMPLL_CLK */
 	if (clk_src_switch(clk_src_armpll)) {
 		printf("cpu clock switch to armpll fail.\n");
 		/* enable PLL Write Protect */
@@ -660,58 +553,6 @@ int en7523_armpll_set(enum e_cpu_freq cpuFreq)
     return 0;
 }
 
-#if defined(IMAGE_BL2) || defined(IMAGE_BL31)
-#define FREQ_LOG(fmt, ...)	NOTICE(fmt, ##__VA_ARGS__)
-#else /* UBoot */
-#define FREQ_LOG(fmt, ...)	printf(fmt, ##__VA_ARGS__)
-#endif
-
-static const char *ecnt_chip_name(void)
-{
-	if (isEN7523)
-		return "EN7523";
-	if (isEN7581)
-		return "EN7581";
-	if (isAN7552)
-		return "AN7552";
-	if (isAN7583)
-		return "AN7583";
-
-	return "Unknown";
-}
-
-/*
- * Return the concrete package name of the running SoC (e.g. "AN7581DT"),
- * or NULL when the chip family or the package ID is not known.
- * The name tables live in ecnt_pkgid.h, indexed by GET_PACKAGE_ID().
- */
-static const char *ecnt_package_name(void)
-{
-	const char *const *names;
-	unsigned int count;
-	unsigned int id = GET_PACKAGE_ID();
-
-	if (isEN7523) {
-		names = en7523_pkg_names;
-		count = sizeof(en7523_pkg_names) / sizeof(en7523_pkg_names[0]);
-	} else if (isEN7581) {
-		names = an7581_pkg_names;
-		count = sizeof(an7581_pkg_names) / sizeof(an7581_pkg_names[0]);
-	} else if (isAN7552) {
-		names = an7552_pkg_names;
-		count = sizeof(an7552_pkg_names) / sizeof(an7552_pkg_names[0]);
-	} else if (isAN7583) {
-		names = an7583_pkg_names;
-		count = sizeof(an7583_pkg_names) / sizeof(an7583_pkg_names[0]);
-	} else {
-		return NULL;
-	}
-
-	if (id >= count || names[id] == NULL)
-		return NULL;
-
-	return names[id];
-}
 
 /*
  * Reference crystal / base clock of the running SoC:
@@ -736,44 +577,26 @@ static unsigned int ecnt_xtal_clk_mhz(void)
  */
 void ecnt_cpu_freq_info_dump(void)
 {
-	unsigned int freq, clk_src, divider, steps;
-	const char *pkg_name;
-#if defined(IMAGE_BL2) || defined(IMAGE_BL31)
+	unsigned int freq, divider;
 	unsigned int sys_clk = 0;
-#endif
+	char sys_clk_str[32];
+	char divider_str[16];
 
 	freq = curr_armpll_clk_get();
-	clk_src = (unsigned int)curr_clk_src_enum_get();
 	divider = curr_clk_divider_get();
-	steps = cpu_freq_table_len();
-	pkg_name = ecnt_package_name();
-#if defined(IMAGE_BL2) || defined(IMAGE_BL31)
 	sys_clk = GET_SYS_CLK();
-#endif
 
-	FREQ_LOG("SoC: %s package %s (HIR 0x%x, pkg id %u)\n",
-		 ecnt_chip_name(), pkg_name ? pkg_name : "unknown",
-		 GET_HIR(), GET_PACKAGE_ID());
-	FREQ_LOG("CPUFreq: XTAL %u MHz, ARM PLL %u MHz\n",
-		 ecnt_xtal_clk_mhz(), freq);
-#if defined(IMAGE_BL2) || defined(IMAGE_BL31)
 	if (sys_clk)
-		FREQ_LOG("CPUFreq: sys clk %u MHz\n", sys_clk);
-#endif
+		snprintf(sys_clk_str, sizeof(sys_clk_str), ", sys clk %u MHz",
+			 sys_clk);
+	else
+		sys_clk_str[0] = '\0';
 
 	if (divider)
-		FREQ_LOG("CPUFreq: clock source: %s, divider: 1/%u\n",
-			 clk_src_name[clk_src], divider);
+		snprintf(divider_str, sizeof(divider_str), "1/%u", divider);
 	else
-		FREQ_LOG("CPUFreq: clock source: %s, divider: unknown\n",
-			 clk_src_name[clk_src]);
+		snprintf(divider_str, sizeof(divider_str), "unknown");
 
-	FREQ_LOG("CPUFreq: OPP table: %u - %u MHz, %u steps\n",
-		 armpll_clk_MHz[0], armpll_clk_MHz[steps - 1], steps);
-
-	if (freq == 0)
-		FREQ_LOG("CPUFreq: WARNING: failed to read back the ARM PLL frequency\n");
-	else if (freq > CPU_FREQ_SPEC_MAX_MHZ)
-		FREQ_LOG("CPUFreq: WARNING: running above the %u MHz spec maximum\n",
-			 CPU_FREQ_SPEC_MAX_MHZ);
+	NOTICE("CPUFreq: XTAL %u MHz, ARM PLL %u MHz%s, divider: %s\n",
+		 ecnt_xtal_clk_mhz(), freq, sys_clk_str, divider_str);
 }
