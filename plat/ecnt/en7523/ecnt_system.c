@@ -256,7 +256,7 @@ void enable_EFUSE(void)
 	mmio_setbits_32(0x1fa201ec, ((uint32_t)1 << 3));
 }
 
-static void power_saving_config(void)
+static void en7523_io_driving_strength_config(void)
 {
 	/* set io driving to 4mA */
 	mmio_write_32(0x1fa2001c, 0x3FFF);
@@ -265,15 +265,15 @@ static void power_saving_config(void)
 	mmio_write_32(0x1fa20028, 0);
 
 	/* close TRNG */
-	mmio_clrbits_32(0x1fa201e4, ((uint32_t)1 << 3));
-	mmio_clrbits_32(0x1fa201e8, ((uint32_t)1 << 21));
-	mmio_clrbits_32(0x1fa201ec, ((uint32_t)1 << 0));
+	// mmio_clrbits_32(0x1fa201e4, ((uint32_t)1 << 3));
+	// mmio_clrbits_32(0x1fa201e8, ((uint32_t)1 << 21));
+	// mmio_clrbits_32(0x1fa201ec, ((uint32_t)1 << 0));
 
 	/* close I2C_Slave */
-	mmio_clrbits_32(0x1fa201e4, ((uint32_t)1 << 18));
+	// mmio_clrbits_32(0x1fa201e4, ((uint32_t)1 << 18));
 
 	/* close MDIO_Slave */
-	mmio_clrbits_32(0x1fa201e4, ((uint32_t)1 << 26));
+	// mmio_clrbits_32(0x1fa201e4, ((uint32_t)1 << 26));
 
 	/* close GDMP */
 	//mmio_clrbits_32(0x1fa201e4, ((uint32_t)1 << 21));
@@ -286,12 +286,12 @@ static void power_saving_config(void)
 	//disable_EFUSE();
 
 	/* disable ToD */
-	mmio_clrbits_32(0x1fa201e8, ((uint32_t)1 << 27));
+	// mmio_clrbits_32(0x1fa201e8, ((uint32_t)1 << 27));
 
 	/* disable PCM2 ZSI Clock */
-	mmio_clrbits_32(0x1fa201e8, ((uint32_t)1 << 1));
+	// mmio_clrbits_32(0x1fa201e8, ((uint32_t)1 << 1));
 	/* disable PCM2 ISI Clock */
-	mmio_clrbits_32(0x1fa201e8, ((uint32_t)1 << 3));
+	// mmio_clrbits_32(0x1fa201e8, ((uint32_t)1 << 3));
 }
 
 #if (defined(TCSUPPORT_CPU_EN7581) && !defined(TCSUPPORT_CPU_AN7583)) || defined(TCSUPPORT_CPU_AN7552)
@@ -359,7 +359,7 @@ static void en7523_init(void)
 	/*TODO: add EN7581 power saving support*/
 	if(isEN7523)
 	{
-		power_saving_config();
+		en7523_io_driving_strength_config();
 	}
 	
 #if 0//defined(TCSUPPORT_CPU_EN7581)
