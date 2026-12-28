@@ -11,13 +11,6 @@
 #   runtime (nfi_type()), so the backend is only selected when the boot source
 #   is actually parallel NAND and never changes the SPI-NAND path.
 #
-#   an7581 / an7583 : BL2 (aarch32) + BL31 built from source (aarch64).
-#   an7552 : BL2 (aarch32) + BL31 built from source (aarch64).
-#   en7523: BL2 (aarch32) + BL31 built from source (aarch64),
-#           and BL1 built from the open-source reimplementation under
-#           plat/ecnt/en7523/bl1/ (flat AArch32 binary, <=2KB).
-#           No prebuilt BL1/BL31 blobs are used anymore.
-#
 # Feature switches (UBI/GPT FIP storage, BL31 FIP offset override, SPI-NAND
 # ECC DMA reads, OP-TEE) mirror the per-SOC scripts
 # build-an7581.sh / build-an7583.sh / build-an7552.sh / build-en7523.sh under
@@ -79,13 +72,6 @@ case "${SOC}" in
         ;;
 esac
 
-# an7581 / an7583 / an7552 build BL31 from source (aarch64) and use the eMMC /
-# GPT based FIP storage.  en7523 builds BL31 from source as well (AArch64, the
-# only BL31 flavour TF-A supports) and links the aarch64 EN7523 eFuse object
-# from plat/ecnt/blobs/en7523/bl31/efuse.o (ported from ATF v2.16.0), while BL2
-# still uses the aarch32 prebuilt objects under blobs/en7523/bl22/ and bl23/.
-# en7523 BL1 is built from the open-source reimplementation under
-# plat/ecnt/en7523/bl1/; prebuilt BL1/BL31 images are no longer used.
 case "${SOC}" in
     an7552)
         SOC_EMMC_FLAG=""
