@@ -399,6 +399,7 @@ pack_bl2() {
 
     # lzma compress Flash Table
     ${SYSTEM_LZMA} -z -c "flash_table.bin" > "${PACK_TMP}/flash_table.lzma"
+    cp "flash_table.bin" "${OUTPUT_DIR}/flash_table.bin"
 
     # pack the final BL2 (bl21.bin + bl22.lzma + bl23.lzma + flash_table.lzma)
     info "Pack the final BL2 (bl2.bin)..."
@@ -616,7 +617,7 @@ print_summary() {
     echo ""
 
     local f size
-    for f in bl2.bin bl1.bin bl31.lzma bl31.bin bl21.bin bl22.lzma bl23.lzma; do
+    for f in bl2.bin bl1.bin bl31.lzma bl31.bin flash_table.bin bl21.bin bl22.lzma bl23.lzma; do
         if [ -f "${OUTPUT_DIR}/${f}" ]; then
             size=$(stat -c%s "${OUTPUT_DIR}/${f}")
             printf "    %-30s  %10s bytes\n" "$f" "$size"
