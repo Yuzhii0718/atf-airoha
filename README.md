@@ -51,7 +51,7 @@ SOC=<an7581|an7583|an7552|en7523> ./build.sh --help      # show usage
 ### Boot Stub for EN7523
 1. Built directly with the AArch32 toolchain (`arm-none-eabi-`)
 2. Standalone flat binary linked at `0x0`, ≤2KB (asserted by `bl1.ld`)
-3. Output: `en7523-bl1.bin`
+3. Output: `bl1.bin`
 
 > It is not a upstream TF-A BL1 image, it only used for BROM jumps to BL2.
 

@@ -400,14 +400,14 @@ pack_bl2() {
     # lzma compress Flash Table
     ${SYSTEM_LZMA} -z -c "flash_table.bin" > "${PACK_TMP}/flash_table.lzma"
 
-    # pack the final BL2 (bl21.bin + bl22.lzma + bl23.lzma + flash_table.lzma) to the SOC corresponding name
-    info "Pack the final BL2 (${SOC}-bl2.bin)..."
+    # pack the final BL2 (bl21.bin + bl22.lzma + bl23.lzma + flash_table.lzma)
+    info "Pack the final BL2 (bl2.bin)..."
     bash "${PACK_SCRIPT}" \
         "${PACK_TMP}/bl21.bin" \
         "${PACK_TMP}/bl22.lzma" \
         "${PACK_TMP}/bl23.lzma" \
         "${PACK_TMP}/flash_table.lzma" \
-        "${OUTPUT_DIR}/${SOC}-bl2.bin"
+        "${OUTPUT_DIR}/bl2.bin"
 
     # Keep the individual files for reference
     cp "${PACK_TMP}/bl21.bin"  "${OUTPUT_DIR}/"
@@ -564,8 +564,8 @@ build_bl1() {
     fi
 
     mkdir -p "${OUTPUT_DIR}"
-    cp "${BL1_DIR}/bl1.bin" "${OUTPUT_DIR}/${SOC}-bl1.bin"
-    info "${SOC}-bl1.bin (source): $(stat -c%s ${OUTPUT_DIR}/${SOC}-bl1.bin) bytes"
+    cp "${BL1_DIR}/bl1.bin" "${OUTPUT_DIR}/bl1.bin"
+    info "bl1.bin (source): $(stat -c%s ${OUTPUT_DIR}/bl1.bin) bytes"
 }
 
 #------------------------------------------------------------------------------
@@ -594,14 +594,12 @@ build_bl31() {
     info "BL31 raw: $(stat -c%s ${OUTPUT_DIR}/bl31.bin) bytes"
 
     # lzma compression
-    ${SYSTEM_LZMA} -z -c "${BL31_BIN}" > "${OUTPUT_DIR}/${SOC}-bl31.lzma"
-    info "BL31 lzma: $(stat -c%s ${OUTPUT_DIR}/${SOC}-bl31.lzma) bytes"
+    ${SYSTEM_LZMA} -z -c "${BL31_BIN}" > "${OUTPUT_DIR}/bl31.lzma"
+    info "BL31 lzma: $(stat -c%s ${OUTPUT_DIR}/bl31.lzma) bytes"
 
-    # en7523 also ships the open-source BL1 and, for the pre-existing flashing
-    # flow, an unsuffixed copy of the freshly built bl31.lzma.
+    # en7523 also ships the open-source BL1.
     if [ "${SOC}" = "en7523" ]; then
         build_bl1
-        cp "${OUTPUT_DIR}/${SOC}-bl31.lzma" "${OUTPUT_DIR}/bl31.lzma"
     fi
 }
 
@@ -618,7 +616,7 @@ print_summary() {
     echo ""
 
     local f size
-    for f in "${SOC}-bl2.bin" "${SOC}-bl1.bin" "${SOC}-bl31.lzma" bl31.lzma bl31.bin bl21.bin bl22.lzma bl23.lzma; do
+    for f in bl2.bin bl1.bin bl31.lzma bl31.bin bl21.bin bl22.lzma bl23.lzma; do
         if [ -f "${OUTPUT_DIR}/${f}" ]; then
             size=$(stat -c%s "${OUTPUT_DIR}/${f}")
             printf "    %-30s  %10s bytes\n" "$f" "$size"
