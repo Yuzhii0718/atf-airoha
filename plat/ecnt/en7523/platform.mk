@@ -702,6 +702,8 @@ endif
 else
 				
 	# EN7523 BL31 links the aarch64 prebuilt efuse.o from blobs/en7523/bl31/.
+	# DRAMC calibration belongs to BL2 only: EN7523 BL31 must not link DRAMC
+	# sources or the AN75xx bl31 DRAMC prebuilt objects.
 	BL31_UNOPEN_SOURCES	+=	${ECNT_PLAT}/common/drivers/efuse/$(EFUSE_DRIVER)
 	BL31_SOURCES		+= \
 				${ECNT_PLAT_SOC}/ecnt_avs.c							\

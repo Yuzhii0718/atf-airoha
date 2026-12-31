@@ -615,9 +615,15 @@ ifeq ($(IMAGE_BL23),1)
 	cp -rf $(ECNT_PLAT)/blobs/$(SOC_SUB_DIR)/bl23/efuse* $(BUILD_DIR)/ ;
 	cp -rf $(ECNT_PLAT)/blobs/$(SOC_SUB_DIR)/bl23/ecnt_npu_img.o $(BUILD_DIR)/ ;
 endif
+	# EN7523 BL31 does not link DRAMC; its bl31 blob directory only has efuse.o.
+	# AN75xx BL31 links the DRAMC prebuilt objects from blobs/<soc>/bl31/.
 	if [ -d $(ECNT_PLAT)/blobs/$(SOC_SUB_DIR)/bl31 ] && \
 	   [ "$$(basename $$(notdir $$@))" = "bl31" ] ; then \
 		cp -rf $(ECNT_PLAT)/blobs/$(SOC_SUB_DIR)/bl31/efuse* $(BUILD_DIR)/ ; \
+	fi
+ifneq ($(strip $(TCSUPPORT_CPU_AN7581)$(TCSUPPORT_CPU_AN7583)$(TCSUPPORT_CPU_AN7552)),)
+	if [ -d $(ECNT_PLAT)/blobs/$(SOC_SUB_DIR)/bl31 ] && \
+	   [ "$$(basename $$(notdir $$@))" = "bl31" ] ; then \
 		cp -rf $(ECNT_PLAT)/blobs/$(SOC_SUB_DIR)/bl31/Hal_io.o $(BUILD_DIR)/ ; \
 		cp -rf $(ECNT_PLAT)/blobs/$(SOC_SUB_DIR)/bl31/DDR3_dram_init.o $(BUILD_DIR)/ ; \
 		cp -rf $(ECNT_PLAT)/blobs/$(SOC_SUB_DIR)/bl31/DDR4_dram_init.o $(BUILD_DIR)/ ; \
@@ -646,6 +652,7 @@ endif
 			cp -rf $(ECNT_PLAT)/blobs/$(SOC_SUB_DIR)/bl31/dramc_selfrefresh_api.o $(BUILD_DIR)/ ; \
 		fi \
 	fi
+endif
 endif
 else
 $(ELF): $(OBJS) $(DEFAULT_LINKER_SCRIPT) $(LINKER_SCRIPTS) | $(1)_dirs libraries $(BL_LIBS)
