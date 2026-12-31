@@ -46,15 +46,6 @@ SPI_NAND_FLASH_RTN_T parallel_nand_protocol_reset(void);
 
 /*------------------------------------------------------------------------------------
  * Read path latency instrumentation, off unless the build asks for it with
- *
- *   PNAND_LAT_DBG=1 SOC=an7581 ./build.sh bl2
- *
- * (same idea as LZMA_DBG).  When enabled, parallel_nand_flash.c accumulates the
- * time spent in each phase of a read and spi_nand_flash.c does the same for the
- * work it wraps around the read; the totals are dumped by bl2_boot_nand_ubi.c at
- * the end of the UBI scan.  It is pure measurement: no register value or timing
- * depends on it.  When disabled none of it is compiled in, including the
- * timestamp reads.
  *------------------------------------------------------------------------------------
  */
 #if defined(PNAND_LAT_DBG)

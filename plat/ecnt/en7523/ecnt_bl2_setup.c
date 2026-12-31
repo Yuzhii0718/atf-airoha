@@ -255,7 +255,7 @@ void bl2_plat_preload_setup_optimize(void)
 
 		/* parsing decompress info*/
 		info.image_base = f_header->lzma_des;
-		info.image_max_size = 0x19000;
+		info.image_max_size = 0x1c000;
 		info.image_size = f_header->lzma_length;
 
 #ifdef TCSUPPORT_CPU_AN7552

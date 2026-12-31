@@ -6,10 +6,8 @@
 
 LZMA_PATH	:=	lib/lzma
 
-# Enable verbose LZMA debug logs (default: off).
-# Build with LZMA_DBG=1, e.g.: LZMA_DBG=1 SOC=an7583 ./build.sh bl2
-ifeq ($(LZMA_DBG),1)
-$(eval $(call add_define,LZMA_DBG))
+ifeq ($(LZMA_DEBUG),1)
+$(eval $(call add_define,LZMA_DEBUG))
 endif
 
 # Imported from zlib 1.2.11 (do not modify them)
